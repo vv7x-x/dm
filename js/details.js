@@ -1,3 +1,29 @@
+// Toast Notification System
+function showToast(message, type = "success") {
+    const container = document.getElementById("toastContainer") || createToastContainer();
+    const toast = document.createElement("div");
+    toast.className = `toast toast-${type}`;
+    const icon = type === "success" ? "fa-circle-check" : (type === "error" ? "fa-circle-exclamation" : "fa-circle-info");
+    toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.classList.add("show");
+    }, 100);
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 500);
+    }, 3000);
+}
+
+function createToastContainer() {
+    const container = document.createElement("div");
+    container.id = "toastContainer";
+    container.className = "toast-container";
+    document.body.appendChild(container);
+    return container;
+}
 // Translations for Details Page
 const translations = {
     ar: {
@@ -321,7 +347,8 @@ function buyBook() {
     localStorage.setItem("cart", JSON.stringify(cart));
     updateCartCount();
     renderCart();
-    toggleCartDrawer(true);
+    showToast(currentLang === "ar" ? "تم إضافة الكتاب للسلة" : "Book added to cart");
+    // toggleCartDrawer(true);
     // Reset picker
     chosenQty = 1;
     const txt = document.getElementById("chosenQtyText");
@@ -344,9 +371,11 @@ function toggleWishlist() {
         });
     }
     
+    const inWish = wishlist.some(item => item.id === currentBook.id);
     localStorage.setItem("wishlist", JSON.stringify(wishlist));
     updateWishlistCount();
     renderWishlist();
+    showToast(inWish ? (currentLang === "ar" ? "تم الإضافة للمفضلة" : "Added to wishlist") : (currentLang === "ar" ? "تم الحذف من المفضلة" : "Removed from wishlist"));
     
     // Update button visual state
     const btn = document.querySelector(".details-wishlist-btn");
@@ -532,5 +561,6 @@ function buyBookFromWishlist(bookId) {
     localStorage.setItem("cart", JSON.stringify(cart));
     updateCartCount();
     renderCart();
-    toggleCartDrawer(true);
+    showToast(currentLang === "ar" ? "تم إضافة الكتاب للسلة" : "Book added to cart");
+    // toggleCartDrawer(true);
 }
