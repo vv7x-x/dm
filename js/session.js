@@ -6,41 +6,44 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const isLoggedIn = !!session;
-      const navLogin = document.getElementById('navLogin');
-      const navRegister = document.getElementById('navRegister');
-      const navAccount = document.getElementById('navAccount');
-      const navContact = document.getElementById('navContact');
 
-      if (navLogin) navLogin.style.display = isLoggedIn ? 'none' : '';
-      if (navRegister) navRegister.style.display = isLoggedIn ? 'none' : '';
-      if (navAccount) {
-        navAccount.style.display = isLoggedIn ? '' : 'none';
-        if (isLoggedIn) {
-          navAccount.href = '/account/profile.html';
-        }
+      const navLogin = document.getElementById("navLogin");
+      const navRegister = document.getElementById("navRegister");
+      const navAccount = document.getElementById("navAccount");
+      const headerActions = document.querySelector(".header-actions");
+
+      // Handle nav items display (assuming they are inside LI elements)
+      if (navLogin && navLogin.parentElement) navLogin.parentElement.style.display = isLoggedIn ? "none" : "";
+      if (navRegister && navRegister.parentElement) navRegister.parentElement.style.display = isLoggedIn ? "none" : "";
+      if (navAccount && navAccount.parentElement) {
+          navAccount.parentElement.style.display = isLoggedIn ? "" : "none";
+          if (isLoggedIn) navAccount.href = "/account/profile.html";
       }
 
-      // Replace navAccount with logout action when clicked (if present)
-      if (isLoggedIn && navAccount) {
-        // add a logout button near account if not exists
-        let logoutBtn = document.getElementById('navLogout');
+      if (isLoggedIn && headerActions) {
+        let logoutBtn = document.getElementById("navLogout");
         if (!logoutBtn) {
-          logoutBtn = document.createElement('a');
-          logoutBtn.id = 'navLogout';
-          logoutBtn.href = '#';
-          logoutBtn.innerText = 'تسجيل خروج';
-          logoutBtn.style.marginInlineStart = '8px';
-          logoutBtn.addEventListener('click', async (e) => { e.preventDefault(); await supabase.auth.signOut(); updateHeader(); window.location.href = '/'; });
-          // try to append to header
-          const header = document.querySelector('.header-actions') || document.querySelector('.header-container');
-          if (header) header.appendChild(logoutBtn);
+          logoutBtn = document.createElement("a");
+          logoutBtn.id = "navLogout";
+          logoutBtn.href = "#";
+          logoutBtn.className = "btn btn-secondary";
+          logoutBtn.style.padding = "6px 16px";
+          logoutBtn.style.fontSize = "13px";
+          logoutBtn.style.marginInlineStart = "12px";
+          logoutBtn.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i> <span class="logout-text">خروج</span>';
+          logoutBtn.addEventListener("click", async (e) => {
+              e.preventDefault();
+              await supabase.auth.signOut();
+              window.location.href = "/";
+          });
+          headerActions.appendChild(logoutBtn);
         }
       } else {
-        const logoutBtn = document.getElementById('navLogout');
+        const logoutBtn = document.getElementById("navLogout");
         if (logoutBtn) logoutBtn.remove();
       }
     } catch (err) {
-      console.error('updateHeader error', err);
+      console.error("updateHeader error", err);
     }
   }
 

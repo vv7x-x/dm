@@ -1,3 +1,38 @@
+// Toast Notification System
+function showToast(message, type = "success") {
+    const container = document.getElementById("toastContainer") || createToastContainer();
+    const toast = document.createElement("div");
+    toast.className = `toast toast-${type}`;
+    const icon = type === "success" ? "fa-circle-check" : (type === "error" ? "fa-circle-exclamation" : "fa-circle-info");
+    toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.classList.add("show");
+    }, 100);
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 500);
+    }, 3000);
+}
+
+function createToastContainer() {
+    const container = document.createElement("div");
+    container.id = "toastContainer";
+    container.className = "toast-container";
+    document.body.appendChild(container);
+    return container;
+}
+
+// Debounce Function
+function debounce(func, wait) {
+    let timeout;
+    return function(...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(this, args), wait);
+    };
+}
 // UI Translations
 const translations = {
     ar: {
@@ -393,7 +428,8 @@ function addToCart(bookId) {
     localStorage.setItem("cart", JSON.stringify(cart));
     updateCartCount();
     renderCart();
-    toggleCartDrawer(true);
+    showToast(currentLang === "ar" ? "تم إضافة الكتاب للسلة" : "Book added to cart");
+    // toggleCartDrawer(true); // Optional: disabled auto-open to be less intrusive
 }
 
 function removeFromCart(bookId) {
@@ -491,10 +527,12 @@ function toggleWishlistItem(bookId) {
         });
     }
     
+    const inWish = wishlist.some(item => item.id === bookId);
     localStorage.setItem("wishlist", JSON.stringify(wishlist));
     updateWishlistCount();
     renderWishlist();
-    renderBooksGrid(); // Refresh cards to update heart icons
+    renderBooksGrid();
+    showToast(inWish ? (currentLang === "ar" ? "تم الإضافة للمفضلة" : "Added to wishlist") : (currentLang === "ar" ? "تم الحذف من المفضلة" : "Removed from wishlist"));
 }
 
 function renderWishlist() {

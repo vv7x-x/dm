@@ -82,16 +82,67 @@ document.addEventListener('DOMContentLoaded', () => {
   if (location.pathname.startsWith('/account/orders.html')) loadUserOrders();
 });
 
-async function loadUserOrders(){
-  try{
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { window.location.href = '/auth/login.html'; return; }
-    const user = session.user;
-    // Assuming orders table has user_id
-    const { data, error } = await supabase.from('orders').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
-    const container = document.getElementById('userOrders');
-    if (error) throw error;
-    if (!data || data.length === 0) { container.innerHTML = '<p>لا توجد طلبات حتى الآن.</p>'; return; }
-    container.innerHTML = data.map(o => `<div class="order-card"><strong>${o.customer_name}</strong> — ${o.status} — ${new Date(o.created_at).toLocaleString()}</div>`).join('');
-  } catch(err){ console.error(err); }
+async function loadUserOrders() {
+    try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+            window.location.href = "/auth/login.html";
+            return;
+        }
+        const user = session.user;
+        const { data, error } = await supabase
+            .from("orders")
+            .select("*")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false });
+
+        const container = document.getElementById("userOrders");
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+            container.innerHTML = `
+                <div style="text-align:center; padding: 40px 20px; color: var(--ink-muted);">
+                    <i class="fa-solid fa-box-open fa-3x" style="margin-bottom:16px; opacity:0.3;"></i>
+                    <p>لا توجد طلبات سابقة حتى الآن.</p>
+                </div>`;
+            return;
+        }
+
+        const statusMap = {
+            "pending": { text: "قيد المراجعة", class: "status-pending" },
+            "processing": { text: "جاري التجهيز", class: "status-processing" },
+            "shipped": { text: "تم الشحن", class: "status-shipped" },
+            "delivered": { text: "تم التوصيل", class: "status-delivered" },
+            "cancelled": { text: "ملغي", class: "status-cancelled" }
+        };
+
+        container.innerHTML = `
+            <div class="orders-list">
+                ${data.map(o => {
+                    const status = statusMap[o.status] || { text: o.status, class: "" };
+                    const date = new Date(o.created_at).toLocaleDateString("ar-EG", {
+                        year: "numeric", month: "long", day: "numeric"
+                    });
+                    return `
+                    <div class="order-card-fancy">
+                        <div class="order-card-header">
+                            <span class="order-id">طلب رقم: #${o.id.substring(0, 8)}</span>
+                            <span class="order-status-badge ${status.class}">${status.text}</span>
+                        </div>
+                        <div class="order-card-body">
+                            <div class="order-info-item">
+                                <i class="fa-solid fa-calendar-day"></i>
+                                <span>${date}</span>
+                            </div>
+                            <div class="order-info-item">
+                                <i class="fa-solid fa-wallet"></i>
+                                <span>الإجمالي: <strong>${(parseFloat(o.total_price) + parseFloat(o.shipping_cost)).toFixed(2)} ج.م</strong></span>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join("")}
+            </div>`;
+    } catch (err) {
+        console.error("Error loading user orders:", err);
+    }
 }

@@ -302,6 +302,9 @@ async function submitOrder(e) {
     
     try {
         // 1. Insert order record
+        const { data: { session } } = await supabase.auth.getSession();
+        const userId = session ? session.user.id : null;
+
         const { data: orderData, error: orderError } = await supabase
             .from("orders")
             .insert([{
@@ -312,7 +315,8 @@ async function submitOrder(e) {
                 notes: notes,
                 total_price: cartSubtotal,
                 shipping_cost: shippingCost,
-                status: "pending"
+                status: "pending",
+                user_id: userId
             }])
             .select();
             
