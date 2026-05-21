@@ -83,6 +83,46 @@ async function insertAdminUserToTable(userId) {
   return await res.json();
 }
 
+async function upsertProfile(userId) {
+  const url = `${SUPABASE_URL.replace(/\/+$/,'')}/rest/v1/profiles`;
+  const body = { id: userId, full_name: 'Admin', is_admin: true };
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': SERVICE_ROLE,
+      'Authorization': `Bearer ${SERVICE_ROLE}`,
+      'Prefer': 'return=representation'
+    },
+    body: JSON.stringify(body)
+  });
+
+  // If profile exists, try to update instead (upsert behaviour)
+  if (res.status === 201 || res.status === 200) {
+    return await res.json();
+  }
+
+  // Try PATCH to upsert (PostgREST upsert alternative)
+  const patchRes = await fetch(url + `?id=eq.${userId}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': SERVICE_ROLE,
+      'Authorization': `Bearer ${SERVICE_ROLE}`,
+      'Prefer': 'return=representation'
+    },
+    body: JSON.stringify({ full_name: 'Admin', is_admin: true })
+  });
+
+  if (![200,201].includes(patchRes.status)) {
+    const txt = await patchRes.text();
+    throw new Error(`Upsert profile failed: ${patchRes.status} ${txt}`);
+  }
+
+  return await patchRes.json();
+}
+
 async function createBucket(name, isPublic=true) {
   const url = `${SUPABASE_URL.replace(/\/+$/,'')}/storage/v1/bucket`;
   const body = { name, public: isPublic };
@@ -127,7 +167,11 @@ async function createBucket(name, isPublic=true) {
     const insertRes = await insertAdminUserToTable(userId);
     console.log('Inserted admin_users row:', insertRes);
 
-    console.log(`3) Creating storage bucket '${BUCKET_NAME}' (public=${MAKE_BUCKET_PUBLIC})...`);
+    console.log('3) Upserting profile with is_admin flag...');
+    const profileRes = await upsertProfile(userId);
+    console.log('Upserted profile row:', profileRes);
+
+    console.log(`4) Creating storage bucket '${BUCKET_NAME}' (public=${MAKE_BUCKET_PUBLIC})...`);
     const bucket = await createBucket(BUCKET_NAME, MAKE_BUCKET_PUBLIC);
     console.log('Bucket result:', bucket);
 

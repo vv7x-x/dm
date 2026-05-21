@@ -48,6 +48,14 @@ CREATE TABLE IF NOT EXISTS public.admin_users (
   user_id uuid PRIMARY KEY
 );
 
+-- Profiles table: store public profile data per user; includes is_admin flag for client-side checks
+CREATE TABLE IF NOT EXISTS public.profiles (
+  id uuid PRIMARY KEY,
+  full_name text,
+  is_admin boolean DEFAULT false,
+  created_at timestamptz DEFAULT now()
+);
+
 -- 3. Row Level Security (RLS) and Policies
 -- Enable RLS where appropriate, then add safe policies.
 
@@ -56,6 +64,7 @@ ALTER TABLE public.books ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
 -- Allow public read-only access to books (catalog)
 CREATE POLICY public_select_books ON public.books
@@ -110,6 +119,19 @@ CREATE POLICY admins_update_admins ON public.admin_users
   FOR UPDATE USING (auth.role() = 'supabase_admin') WITH CHECK (auth.role() = 'supabase_admin');
 
 CREATE POLICY admins_delete_admins ON public.admin_users
+  FOR DELETE USING (auth.role() = 'supabase_admin');
+
+-- Profiles policies: allow users to manage/select their own profile, and allow service-role to manage all
+CREATE POLICY profiles_select_self ON public.profiles
+  FOR SELECT USING (auth.uid() = id OR auth.role() = 'supabase_admin');
+
+CREATE POLICY profiles_insert_self ON public.profiles
+  FOR INSERT WITH CHECK (auth.uid() = id OR auth.role() = 'supabase_admin');
+
+CREATE POLICY profiles_update_self ON public.profiles
+  FOR UPDATE USING (auth.uid() = id OR auth.role() = 'supabase_admin') WITH CHECK (auth.uid() = id OR auth.role() = 'supabase_admin');
+
+CREATE POLICY profiles_delete_admin ON public.profiles
   FOR DELETE USING (auth.role() = 'supabase_admin');
 
 -- 4. Indexes (optional but recommended)

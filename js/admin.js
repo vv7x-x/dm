@@ -345,7 +345,18 @@ async function checkAuthSession() {
     try {
         const { data: { session }, error } = await supabase.auth.getSession();
         if (error) throw error;
-        
+        // If session exists, verify that user is an admin via profiles.is_admin
+        if (session) {
+            const uid = session.user.id;
+            const isAdmin = await checkIfAdmin(uid);
+            if (!isAdmin) {
+                alert(currentLang === 'ar' ? 'هذا الحساب غير مخول بدخول لوحة الأدمن.' : 'This account is not authorized for admin access.');
+                try { await supabase.auth.signOut(); } catch(e){}
+                toggleUIState(false);
+                return;
+            }
+        }
+
         toggleUIState(!!session);
     } catch (err) {
         console.error("Session check failure:", err);
@@ -356,6 +367,21 @@ async function checkAuthSession() {
     supabase.auth.onAuthStateChange((event, session) => {
         toggleUIState(!!session);
     });
+}
+
+// Check profiles.is_admin for the given uid. Returns boolean.
+async function checkIfAdmin(uid) {
+    try {
+        const { data, error } = await supabase.from('profiles').select('is_admin').eq('id', uid).single();
+        if (error) {
+            console.error('Admin check select error:', error);
+            return false;
+        }
+        return !!(data && data.is_admin);
+    } catch (err) {
+        console.error('Admin check failure:', err);
+        return false;
+    }
 }
 
 function toggleUIState(isLoggedIn) {

@@ -1,0 +1,86 @@
+// Basic Supabase auth helpers used by the auth and account pages.
+const supabase = window.supabase || createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+async function authSignUp(e) {
+  e.preventDefault();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value.trim();
+  try {
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) throw error;
+    alert('تم إرسال رابط تأكيد البريد. تحقق من صندوق الرسائل.');
+    window.location.href = '/auth/login.html';
+  } catch (err) { console.error(err); alert(err.message || err); }
+}
+
+async function authSignIn(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value.trim();
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    // Redirect to account page
+    window.location.href = '/account/profile.html';
+  } catch (err) { console.error(err); alert(err.message || err); }
+}
+
+async function authSignOut(){
+  try { await supabase.auth.signOut(); window.location.href = '/'; } catch(e){console.error(e);} 
+}
+
+async function authSendReset(e){
+  e.preventDefault();
+  const email = document.getElementById('resetEmail').value.trim();
+  try{
+    const { data, error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin+'/auth/login.html' });
+    if (error) throw error;
+    alert('تم إرسال رابط استعادة كلمة المرور');
+  } catch(err){ console.error(err); alert(err.message || err); }
+}
+
+// Profile helpers
+async function loadProfile(){
+  try{
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { window.location.href = '/auth/login.html'; return; }
+    const user = session.user;
+    document.getElementById('profileEmail').innerText = user.email;
+    // try fetch extra profile from 'profiles' if exists
+    const { data, error } = await supabase.from('profiles').select('*').eq('id', user.id).single();
+    if (!error && data) { document.getElementById('profileName').value = data.full_name || ''; }
+  } catch(err){ console.error(err); }
+}
+
+async function updateProfile(){
+  try{
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { alert('غير مسجل'); return; }
+    const user = session.user;
+    const full_name = document.getElementById('profileName').value.trim();
+    // upsert into profiles
+    const { error } = await supabase.from('profiles').upsert({ id: user.id, full_name });
+    if (error) throw error;
+    alert('تم التحديث');
+  } catch(err){ console.error(err); alert(err.message || err); }
+}
+
+// Auto-run on profile/orders pages
+document.addEventListener('DOMContentLoaded', () => {
+  if (location.pathname.startsWith('/account/profile.html')) loadProfile();
+  if (location.pathname.startsWith('/account/orders.html')) loadUserOrders();
+});
+
+async function loadUserOrders(){
+  try{
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { window.location.href = '/auth/login.html'; return; }
+    const user = session.user;
+    // Assuming orders table has user_id
+    const { data, error } = await supabase.from('orders').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
+    const container = document.getElementById('userOrders');
+    if (error) throw error;
+    if (!data || data.length === 0) { container.innerHTML = '<p>لا توجد طلبات حتى الآن.</p>'; return; }
+    container.innerHTML = data.map(o => `<div class="order-card"><strong>${o.customer_name}</strong> — ${o.status} — ${new Date(o.created_at).toLocaleString()}</div>`).join('');
+  } catch(err){ console.error(err); }
+}
