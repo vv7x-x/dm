@@ -8,7 +8,18 @@ async function authSignUp(e) {
   try {
     const { data, error } = await supabase.auth.signUp({ email, password });
     if (error) throw error;
-    alert('تم إرسال رابط تأكيد البريد. تحقق من صندوق الرسائل.');
+    // If signup returned a user (and session), try to create a profiles row for the user
+    const userId = data?.user?.id || (data && data.id) || null;
+    if (userId) {
+      try {
+        await supabase.from('profiles').insert([{ id: userId, full_name: null }]);
+      } catch (e) {
+        // ignore profile insert errors (may be created server-side)
+        console.warn('profile insert after signup failed:', e.message || e);
+      }
+    }
+
+    alert('تم إرسال رابط تأكيد البريد (أو تم إنشاء الحساب). تحقق من صندوق الرسائل إذا لزم الأمر.');
     window.location.href = '/auth/login.html';
   } catch (err) { console.error(err); alert(err.message || err); }
 }

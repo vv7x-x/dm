@@ -7,6 +7,27 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+  <!-- Header -->
+  <header id="mainHeader">
+    <div class="header-container">
+      <a href="/index.html" class="logo">
+        <div class="logo-icon"><i class="fa-solid fa-book-open"></i></div>
+        <div class="logo-text">dm<span>.</span></div>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/index.html" id="navHome">الرئيسية</a></li>
+        <li><a href="/index.html#catalog" id="navCatalog">كتالوج الكتب</a></li>
+        <li><a href="/contact.html" id="navContact">تواصل معنا</a></li>
+        <li><a href="/auth/login.html" id="navLogin">تسجيل دخول</a></li>
+        <li><a href="/auth/register.html" id="navRegister">تسجيل جديد</a></li>
+        <li><a href="/account/profile.html" id="navAccount">حسابي</a></li>
+      </ul>
+
+      <div class="header-actions"></div>
+    </div>
+  </header>
+
   <main class="container">
     <h2>طلباتي</h2>
     <div id="userOrders" class="card">
@@ -16,6 +37,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/supabase-config.js"></script>
+  <script src="/js/session.js"></script>
   <script src="/js/auth.js"></script>
 </body>
 </html>
