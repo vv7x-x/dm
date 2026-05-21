@@ -66,6 +66,31 @@ ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
+-- Drop existing policies if present so this script can be re-run safely
+DROP POLICY IF EXISTS public_select_books ON public.books;
+DROP POLICY IF EXISTS anon_insert_orders ON public.orders;
+DROP POLICY IF EXISTS anon_select_orders ON public.orders;
+
+DROP POLICY IF EXISTS admins_select_books ON public.books;
+DROP POLICY IF EXISTS admins_insert_books ON public.books;
+DROP POLICY IF EXISTS admins_update_books ON public.books;
+DROP POLICY IF EXISTS admins_delete_books ON public.books;
+
+DROP POLICY IF EXISTS admins_select_orders ON public.orders;
+DROP POLICY IF EXISTS admins_insert_orders ON public.orders;
+DROP POLICY IF EXISTS admins_update_orders ON public.orders;
+DROP POLICY IF EXISTS admins_delete_orders ON public.orders;
+
+DROP POLICY IF EXISTS admins_select_admins ON public.admin_users;
+DROP POLICY IF EXISTS admins_insert_admins ON public.admin_users;
+DROP POLICY IF EXISTS admins_update_admins ON public.admin_users;
+DROP POLICY IF EXISTS admins_delete_admins ON public.admin_users;
+
+DROP POLICY IF EXISTS profiles_select_self ON public.profiles;
+DROP POLICY IF EXISTS profiles_insert_self ON public.profiles;
+DROP POLICY IF EXISTS profiles_update_self ON public.profiles;
+DROP POLICY IF EXISTS profiles_delete_admin ON public.profiles;
+
 -- Allow public read-only access to books (catalog)
 CREATE POLICY public_select_books ON public.books
   FOR SELECT USING (true);
