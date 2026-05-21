@@ -6,30 +6,27 @@
     <title>dm | لوحة تحكم الأدمن</title>
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/style.css">
+    <!-- Admin CSS (standalone) -->
+    <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
 
-    <!-- Header -->
-    <header id="mainHeader">
-        <div class="header-container">
-            <a href="index.html" class="logo">
-                <div class="logo-icon"><i class="fa-solid fa-book-open"></i></div>
-                <div class="logo-text">dm<span>.</span></div>
-            </a>
-            
-            <ul class="nav-links">
-                <li><a href="index.html" id="navHome">الرئيسية</a></li>
-                <li><a href="index.html#catalog" id="navCatalog">كتالوج الكتب</a></li>
-                <li><a href="admin.html" class="active" id="navAdmin">لوحة التحكم</a></li>
-            </ul>
+    <!-- Admin is standalone: header removed to keep dashboard isolated -->
 
-            <div class="header-actions">
-                <button class="lang-switch-btn" id="langSwitch" onclick="toggleLanguage()">EN</button>
+    <!-- Password gate overlay (client-side gate). Configure password in js/admin-config.js (copy example). -->
+    <div id="adminGateOverlay" style="position:fixed; inset:0; background:rgba(0,0,0,0.65); display:flex; align-items:center; justify-content:center; z-index:9999;">
+        <div style="background:var(--cream, #fff); padding:24px; border-radius:8px; width:360px; max-width:90%; box-shadow:0 8px 24px rgba(0,0,0,0.4); text-align:center;">
+            <h3 style="margin-bottom:12px;">قفل لوحة الأدمن</h3>
+            <p style="margin-bottom:12px; color: #6b6b6b;">أدخل كلمة المرور لفتح صفحة الإدارة</p>
+            <input id="adminGateInput" type="password" placeholder="كلمة المرور" style="width:100%; padding:10px; margin-bottom:12px; border:1px solid #ddd; border-radius:6px;">
+            <div style="display:flex; gap:8px;">
+                <button id="adminGateBtn" class="btn btn-primary" style="flex:1;">افتح</button>
+                <button id="adminGateCancel" class="btn btn-outline" style="flex:1;">إغلاق</button>
             </div>
+            <p id="adminGateError" style="color:#c0392b; margin-top:10px; display:none;">كلمة المرور غير صحيحة</p>
+            <p style="font-size:12px; color:#999; margin-top:8px;">ملاحظة: هذه حماية بسيطة للواجهة. لا تستخدمها كبديل لحماية الخادم أو Supabase Auth.</p>
         </div>
-    </header>
+    </div>
 
     <!-- Main Admin Container -->
     <main style="flex-grow: 1;">
@@ -54,48 +51,32 @@
 
         <!-- 2. Dashboard State (Hidden by default) -->
         <div id="adminDashboardState" class="admin-layout" style="display: none;">
-            
-            <!-- Admin Sidebar -->
             <aside class="admin-sidebar">
                 <div class="admin-sidebar-title">
                     <i class="fa-solid fa-user-shield"></i> <span id="sidebarTitle">لوحة التحكم dm</span>
                 </div>
-                
+
                 <ul class="admin-nav">
-                    <li class="admin-nav-item active" id="tabBtnOrders">
-                        <button onclick="switchTab('orders')">
-                            <i class="fa-solid fa-receipt"></i> <span id="btnTabOrdersText">الطلبات الواردة</span>
-                        </button>
-                    </li>
-                    <li class="admin-nav-item" id="tabBtnBooks">
-                        <button onclick="switchTab('books')">
-                            <i class="fa-solid fa-book"></i> <span id="btnTabBooksText">إدارة الكتب</span>
-                        </button>
-                    </li>
-                    <li class="admin-nav-item" style="margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
-                        <button onclick="logoutAdmin()" style="color: #ff7675;">
-                            <i class="fa-solid fa-right-from-bracket"></i> <span id="btnAdminLogoutText">تسجيل الخروج</span>
-                        </button>
-                    </li>
+                    <li class="admin-nav-item active" id="tabBtnOrders"><button onclick="switchTab('orders')"><i class="fa-solid fa-receipt"></i> <span id="btnTabOrdersText">الطلبات الواردة</span></button></li>
+                    <li class="admin-nav-item" id="tabBtnBooks"><button onclick="switchTab('books')"><i class="fa-solid fa-book"></i> <span id="btnTabBooksText">إدارة الكتب</span></button></li>
+                    <li style="margin-top:12px;"><button class="btn btn-outline" onclick="openAddBookModal()" id="btnAddBookBtn">إضافة كتاب جديد</button></li>
+                    <li style="margin-top:auto;"><button class="btn btn-secondary" onclick="logoutAdmin()" id="btnAdminLogoutText"><i class="fa-solid fa-arrow-right-from-bracket"></i> تسجيل خروج</button></li>
                 </ul>
             </aside>
 
-            <!-- Admin Content Area -->
-            <section class="admin-content-pane">
-                
-                <!-- Tab 1: Orders Pane -->
-                <div id="paneOrders">
-                    <div class="admin-actions-bar">
-                        <h2 id="ordersPaneTitle" style="color: var(--walnut);">الطلبات الواردة</h2>
-                        <span style="font-weight:700; color:var(--walnut-light);" id="ordersCount">العدد الإجمالي: 0</span>
+            <section class="admin-content">
+                <!-- Orders Pane -->
+                <div id="paneOrders" class="admin-pane" style="display:block;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <h3 id="ordersPaneTitle">الطلبات الواردة</h3>
+                        <div id="ordersCount">العدد الإجمالي: 0</div>
                     </div>
-
                     <div class="admin-table-container">
                         <table class="admin-table">
                             <thead>
                                 <tr>
                                     <th id="thCustomerName">العميل</th>
-                                    <th id="thPhone">رقم الهاتف</th>
+                                    <th id="thPhone">الهاتف</th>
                                     <th id="thGov">المحافظة</th>
                                     <th id="thDate">التاريخ</th>
                                     <th id="thTotal">الإجمالي</th>
@@ -104,21 +85,15 @@
                                 </tr>
                             </thead>
                             <tbody id="ordersTableBody">
-                                <!-- Dynamic Orders loaded here -->
+                                <!-- Orders load here -->
                             </tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- Tab 2: Books Pane -->
-                <div id="paneBooks" style="display: none;">
-                    <div class="admin-actions-bar">
-                        <h2 id="booksPaneTitle" style="color: var(--walnut);">إدارة الكتب</h2>
-                        <button class="btn btn-primary" onclick="openAddBookModal()">
-                            <i class="fa-solid fa-plus"></i> <span id="btnAddBookBtn">إضافة كتاب جديد</span>
-                        </button>
-                    </div>
-
+                <!-- Books Pane -->
+                <div id="paneBooks" class="admin-pane" style="display:none;">
+                    <h3 id="booksPaneTitle">إدارة الكتب</h3>
                     <div class="admin-table-container">
                         <table class="admin-table">
                             <thead>
@@ -139,7 +114,6 @@
                         </table>
                     </div>
                 </div>
-
             </section>
         </div>
 
@@ -319,8 +293,8 @@
                 </a>
                 <p id="footerAbout">بوابتك لعالم المعرفة والقصص الملهمة. نوفر تشكيلة مميزة من الكتب العربية والإنجليزية التي تُثري عقول القراء في جميع أنحاء الوطن العربي.</p>
                 <div class="social-links">
-                    <a href="https://instagram.com/" target="_blank" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="https://wa.me/201000000000" target="_blank" class="social-icon"><i class="fa-brands fa-whatsapp"></i></a>
+                    <a href="https://www.instagram.com/dmbookstore/" target="_blank" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://wa.me/201559215694" target="_blank" class="social-icon"><i class="fa-brands fa-whatsapp"></i></a>
                     <a href="https://facebook.com/" target="_blank" class="social-icon"><i class="fa-brands fa-facebook-f"></i></a>
                 </div>
             </div>
@@ -369,6 +343,41 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Supabase Config -->
     <script src="js/supabase-config.js"></script>
+    <!-- Optional local admin password config (copy js/admin-config.example.js -> js/admin-config.js) -->
+    <script src="js/admin-config.js"></script>
+    <script>
+        // Client-side gate: compare input to window.ADMIN_PAGE_PASSWORD
+        (function(){
+            const overlay = document.getElementById('adminGateOverlay');
+            const input = document.getElementById('adminGateInput');
+            const btn = document.getElementById('adminGateBtn');
+            const cancel = document.getElementById('adminGateCancel');
+            const err = document.getElementById('adminGateError');
+
+            function hideGate(){
+                overlay.style.display = 'none';
+            }
+
+            function showError(){
+                err.style.display = 'block';
+            }
+
+            btn.addEventListener('click', function(){
+                const pass = (window.ADMIN_PAGE_PASSWORD || 'change-me');
+                if (!input.value) { showError(); return; }
+                if (input.value === pass) {
+                    hideGate();
+                } else { showError(); }
+            });
+
+            cancel.addEventListener('click', function(){
+                // Close tab if user cancels
+                try { window.close(); } catch(e){ overlay.style.display='none'; }
+            });
+
+            input.addEventListener('keydown', function(e){ if (e.key === 'Enter') btn.click(); });
+        })();
+    </script>
     <!-- Admin page logic -->
     <script src="js/admin.js"></script>
     <script>

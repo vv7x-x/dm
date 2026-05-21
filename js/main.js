@@ -122,6 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateWishlistCount();
     renderCart();
     renderWishlist();
+    initHeroParallax();
 });
 
 // Switch Language
@@ -537,4 +538,21 @@ function renderWishlist() {
             </button>
         </div>`;
     }).join("");
+}
+
+function initHeroParallax() {
+    const heroVisual = document.querySelector('.hero-visual');
+    const bookStack = document.querySelector('.book-stack');
+    if (!heroVisual || !bookStack) return;
+
+    heroVisual.addEventListener('mousemove', (event) => {
+        const rect = heroVisual.getBoundingClientRect();
+        const x = ((event.clientX - rect.left) / rect.width - 0.5) * 16;
+        const y = ((event.clientY - rect.top) / rect.height - 0.5) * -12;
+        bookStack.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+    });
+
+    heroVisual.addEventListener('mouseleave', () => {
+        bookStack.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
 }
