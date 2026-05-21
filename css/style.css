@@ -1789,3 +1789,58 @@ body.en-mode .footer-links a:hover { padding-right: 0; padding-left: 6px; }
 
 /* ═══════ SELECTION ═══════ */
 ::selection { background: var(--gold); color: var(--walnut-dark); }
+
+/* ═══════ AUTH & PROFILE PAGES ═══════ */
+.auth-page {
+    min-height: calc(100vh - 140px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 20px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 520px;
+    background: linear-gradient(180deg, var(--cream), var(--parchment));
+    border-radius: var(--r-xl);
+    padding: 32px 36px;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid rgba(197,150,58,0.06);
+}
+
+.auth-card h2 {
+    margin-bottom: 18px;
+    font-size: 22px;
+    color: var(--walnut);
+    text-align: center;
+}
+
+.auth-card form { display: grid; gap: 12px; }
+.auth-card label { font-weight: 700; color: var(--ink-muted); font-size: 13px; }
+.auth-card input[type="email"], .auth-card input[type="password"], .auth-card input[type="text"], .auth-card textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--parchment);
+    border: 1px solid rgba(197,150,58,0.08);
+    font-size: 15px;
+    color: var(--ink);
+    transition: var(--t-fast);
+}
+
+.auth-card input:focus, .auth-card textarea:focus { box-shadow: 0 6px 20px rgba(197,150,58,0.08); border-color: var(--gold); background: var(--cream); }
+
+.auth-actions { display:flex; gap:12px; align-items:center; justify-content:center; margin-top:8px; }
+.auth-note { margin-top:12px; color:var(--ink-muted); font-size:13px; text-align:center; }
+
+.profile-card { max-width:720px; margin: 40px auto; padding: 28px; background: var(--cream); border-radius: var(--r-lg); box-shadow: var(--shadow-md); border: 1px solid rgba(197,150,58,0.06); }
+.profile-row { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+.profile-avatar { width:84px; height:84px; border-radius:999px; background:linear-gradient(135deg,var(--walnut) 0%, var(--walnut-light) 100%); color:var(--gold); display:flex; align-items:center; justify-content:center; font-size:30px; box-shadow: var(--shadow-sm); }
+.profile-fields { flex:1; }
+.profile-fields input { width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(197,150,58,0.08); background:var(--parchment); }
+
+@media (max-width: 768px) {
+    .auth-card { padding: 22px; }
+    .profile-row { flex-direction: column; align-items: stretch; }
+}
